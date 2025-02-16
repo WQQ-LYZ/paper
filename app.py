@@ -138,7 +138,7 @@ import pickle
 import pandas as pd
 from sklearn import preprocessing
 import numpy as np
-import xgboost as xgb
+import catboost as catb
 from pycaret.classification import *
 
 st.markdown("""
