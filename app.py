@@ -250,20 +250,32 @@ format_data = format_data[column_order]
 # Load models and predict
 with open('catboost.pkl', 'rb') as f0:
     rfc_model0 = pickle.load(f0)
-with open('xgboost.pkl', 'rb') as f:
-    rfc_model = pickle.load(f)
+
     if submitted:
-        # Use the model to predict the formatted data
+        # 使用模型对格式化后的数据进行预测
         predict_result_code0 = rfc_model0.predict(format_data)
         pred_proba0 = rfc_model0.predict_proba(format_data)
 
-        # Output prediction result
-        if predict_result_code0 == 1:
-            st.markdown(
-                f"""<p style="color: black; font-family: 'Times New Roman'; font-size: 16px; font-weight: bold;">The probability of a patient experiencing In-hospital death/DAMA is {pred_proba0[0][1] * 100:.1f} %</p>""",
-                unsafe_allow_html=True)
+        # 输出预测的概率
+        probability = pred_proba0[0][1] * 100
 
-        elif predict_result_code0 == 0:
+
+        # 根据概率值输出患者的风险等级
+        if probability <= 40:
             st.markdown(
-                f"""<p style="color: black; font-family: 'Times New Roman'; font-size: 16px; font-weight: bold;">The probability of adverse prognosis for the patient belonging to the low-risk group is {pred_proba0[0][1] * 100:.1f} %</p>""",
-                unsafe_allow_html=True)
+                    f"""<p style="color: black; font-family: 'Times New Roman'; font-size: 16px; font-weight: bold;">
+                        The probability of a patient experiencing MAE is {probability:.1f} %. 
+                        The patient is classified as low-risk for MAE.</p>""", unsafe_allow_html=True)
+        elif 40 < probability <= 80:
+            st.markdown(
+                    f"""<p style="color: black; font-family: 'Times New Roman'; font-size: 16px; font-weight: bold;">
+                        The probability of a patient experiencing MAE is {probability:.1f} %. 
+                        The patient is classified as medium-risk for MAE.</p>""", unsafe_allow_html=True)
+        else:
+            st.markdown(
+                    f"""<p style="color: black; font-family: 'Times New Roman'; font-size: 16px; font-weight: bold;">
+                        The probability of a patient experiencing MAE is {probability:.1f} %. 
+                        The patient is classified as high-risk for MAE.</p>""", unsafe_allow_html=True)
+
+
+
